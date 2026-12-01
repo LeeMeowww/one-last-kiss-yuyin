@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>One Last Kiss · 余印 · 构图版</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;background:#111717;color:#e6e4d5;font:14px "Segoe UI","Microsoft YaHei",sans-serif}main{max-width:1536px;margin:auto;padding:0 clamp(12px,3.7vw,64px) 28px}header,footer,.bar,.tools,.identity,.scene{display:flex;align-items:center}header{height:70px;justify-content:space-between}header b{font:italic 26px Georgia;letter-spacing:-1px}.mark{color:#ff795d;font-size:27px;margin-right:10px}.mono,.meta,time,button,label,a,summary{font-family:Consolas,"Microsoft YaHei",monospace}.meta{font-size:10px;letter-spacing:2px;color:#b8c0b6}.film{position:relative;border:1px solid #48504a;aspect-ratio:2.15;background:#172326;overflow:hidden}canvas{width:100%;height:100%;display:block}.bar{gap:18px;min-height:76px;border-bottom:1px solid #414945}button, .button,summary{background:transparent;border:1px solid #646c61;color:#e6e4d5;border-radius:2px;padding:8px 14px;cursor:pointer;font-size:12px}button:hover,.button:hover,summary:hover{background:#34403b}#play{color:#121b19;background:#e8e6d9;border:0;min-width:105px;height:37px;font-weight:600}time{white-space:nowrap;font-size:12px}input[type=range]{accent-color:#fc795d;min-width:30px;flex:1;cursor:pointer}footer{gap:12px;justify-content:space-between;padding:16px 0}.scene{gap:10px}.scene small{color:#ff967b}.tools{gap:10px;flex-wrap:wrap}#panel{padding:14px 0;display:flex;gap:24px;align-items:center}#panel[hidden]{display:none}.player{width:320px;height:200px;flex:none}#info{color:#b9c3bb;line-height:1.65;margin:0 0 12px}a{color:#ffa78f}#file{display:none}button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid #ffac8d;outline-offset:3px}.film:fullscreen{border:0;background:#101919;display:grid;place-items:center}.film:fullscreen canvas{width:100%;height:100%;object-fit:contain}.fullControls{display:none}.film:fullscreen:hover .fullControls,.film:fullscreen:focus-within .fullControls{display:block;position:absolute;bottom:18px;right:18px;background:#182122}.button{display:inline-block}.sourceButtons{display:flex;flex-wrap:wrap;gap:10px;align-items:center}@media(max-width:700px){main{padding:0 12px 15px}header{height:52px}.film{aspect-ratio:1.5}.bar{gap:8px;flex-wrap:wrap;padding:12px 0}.bar input{order:5;flex-basis:100%}#full{margin-left:auto}footer{align-items:flex-start}.tools{justify-content:flex-end}#panel{flex-direction:column;align-items:flex-start}.meta{font-size:9px;letter-spacing:1px}.player{width:min(320px,100%)}}
+
+.film{aspect-ratio:1400/640}.notes{border-top:1px solid #414945}summary{display:inline-block;margin:13px 0}footer{justify-content:flex-start;gap:28px}.scene{white-space:nowrap}#note{line-height:1.7;color:#bec5b6;margin:0}.cueList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,345px),1fr));gap:4px 18px}.cueList button{display:grid;grid-template-columns:46px 1fr;gap:6px;text-align:left;border:0;border-top:1px solid #3c4c45;padding:13px 3px}.cueList span{grid-column:2;color:#b8c0af;line-height:1.68}.cueList time{color:#ef9b80}.cueList [aria-current=true]{background:#27372f}summary{cursor:pointer}@media(max-width:700px){footer{align-items:flex-start;flex-direction:column;gap:6px}.bar button{margin-top:0}}.film:fullscreen{width:100vw;height:100vh}
+ .film{container-type:inline-size}.subtitle{position:absolute;pointer-events:none;inset:auto 0 0;min-height:28%;padding:0 3% clamp(9px,2.4cqw,35px);display:flex;align-items:flex-end;justify-content:center;text-align:center;color:#fff9ee;background:linear-gradient(transparent,rgba(12,18,18,.18) 39%,rgba(12,18,18,.63));font-family:Georgia,"Yu Mincho","Noto Serif CJK JP","MS Mincho",serif;text-shadow:0 1px 3px #14201e,0 0 9px #14201e;line-height:1.35;letter-spacing:.025em;font-size:clamp(15px,2.45cqw,39px)}.subtitle:empty,.subtitle[hidden]{display:none}.film:fullscreen .subtitle{bottom:max(0px,calc((100dvh - 100vw * .457143) / 2));min-height:min(24%,19vw);padding-bottom:min(4vh,2.8vw)}.film:fullscreen .fullControls{bottom:5px}.film:fullscreen{position:fixed}
+ </style></head>
+<body><main><header><div class="identity"><span class="mark">✳</span><b>Astra</b></div><span class="meta">ONE LAST KISS &nbsp; / &nbsp; 余印 · 构图版</span></header>
+<div class="film" id="film"><canvas id="screen" aria-label="One Last Kiss 余印，线面意象版"></canvas><button class="fullControls" id="exit">退出全屏</button></div>
+<section class="bar" aria-label="播放控制"><button id="play">▶　播放</button><time id="now">00:00</time><input type="range" id="seek" min="0" max="10000" value="0" aria-label="影片进度"><time id="total">04:12</time><button id="full" aria-label="画面全屏">⛶　全屏</button></section>
+<footer><div class="scene"><small class="mono" id="num"></small><strong id="sceneName"></strong></div><p id="note"></p></footer><p><a href="./storyboard.html">查看构图分镜 ↗</a></p><details class="notes" id="notes"><summary>分镜手记 · 60 个时间点</summary><div class="cueList" id="cueList"></div></details></main><audio id="audio" preload="auto" src="./one-last-kiss.mp3"></audio><script>'use strict';const el=id=>document.getElementById(id);
+const score=[[0,"空纸","序曲。一条朱线绕过青色纸面。纸第一次翻起时，内侧露出片名，接下来每一次接触都会在同一张纸上留下痕迹。","远景慢推，环形的负空间匹配剪接到展厅的空框。","片名印在纸页上，序曲给人声留白。","cover"],[1,"框内已有答案","视线穿过展墙，发现珍爱的东西早已在纸里。镜头停在一个空框，展签上的第一个字占据整面墙。","向消失点推进；朱线从画框接到最后一个字，留下缺角。","日文从右侧立轴自上而下读。画框缺了一条边，完整的歌词承担那条边。","frame"],[6,"再多一道折","相遇使时间开始运转。纸折成手风琴状，每翻开一面，先前那一面的颜色就透过来。想再添一段记忆时，最末的空面被打开。","中近景横移。轮轴压成折缝，镜头逐次穿过纸脊。","句子横跨连续纸面，字身随纸面倾斜；一枚朱红小折角钉住末字。","pleat"],[10,"请求与印痕","两扇纸页相向合拢。英文的请求从青页递到红页；退开时，同一处留下浅色压痕。","固定近景，两页向中心收拢再退开。","一句话在折缝两边保持顺序，边界随呼吸缩窄。","hinge"],[12,"水纹记得","接触引起的波走得比两页纸更远。第一遍副歌看得见来处；末段镜头放宽，水纹已传到画外。","大全景，沿波传播的方向横移。","一个个音组构成主浪的浪脊，前后的细波沿着字的基线起伏。","wave"],[16,"暗室里的空白","抽走一张纸。底下显出的空白像一张照片。拒绝被记录的东西，反而在纸上留下最清楚的轮廓。","正面俯视一张感光纸；曝光遮片从左向右移动，间奏先露出轮廓。","字形是遮光物。亮面走过时，字在纸上由反白变深色，仍可连续读完。","negative"],[21,"牵引","两股纤维起初各自平直。其中一股向另一股伸去，拉紧的一瞬，线头在接触点散开。","微距，跟随张力从两端转移到正中。","每个字落在绷线的一个受力点上，句子的弧度随张力收紧。","thread"],[25,"灼印","相遇重演。这一次纸页内侧已经变红。抹去一层颜色，露出来的却是更深的一层印。","折页特写，侧光翻过折脊；最后两句转入底片负像。","请求跨越折脊；随后两句刻进感光纸的正负两面。","scorch"],[29,"声带的背面","第二次副歌进入一条行进中的胶片。每一小节都往胶片上点一笔，歌声逐渐挤满最初那段空白。","斜向跟拍胶片，长句保持在可读范围；间奏里片头滑出。","英文音组成为胶片上的墨迹，长句沿胶片中轴展开，上下齿孔反向滑动。","film"],[35,"时间的内圈","光斑像日轮一样被缓慢遮蔽。外圈变暗，内圈的那道折痕仍然能认出。","机位固定，阴影横越纸盘；切点保持圆盘与下一镜线结同心。","歌词沿一段开口的上圆弧排列，时间的刻度从字间通过。","clock"],[39,"抽走一根线","记忆成了一块织物。每次唱到同一对象，朱红的纬线就多穿过一行。唱词开始断续时，纸带错开又对齐。","俯视，先看整块织物，再推近横向缺口；反复吟唱时换一次套色。","这一句本身是一条纬线。字脚被几根经线压住，字身保持完整；断句时两段纸带轻微错位。","weave"],[55,"放手","那句告白最后一次接上两扇纸。纸页彻底打开，先前的压痕终于有了离开纸面的方向。","最后一次合页特写，浅金色从折线向外展开。","句子横跨纸缝；余音抽成线，接到下一镜风的起笔。","release"],[57,"下午经过纸面","风先经过，字才追上。最后一个字停在光里，仍旧够读；声止之后，红折片继续前行，纸恢复空白。","视点随风平移，尾奏留长镜头。","两句日文分别成为风的两次弯折，尾字略抬；器乐尾奏只保留延长的风线。","wind"]];const cues=[[0,"intro","空纸 · 序曲","片名印在纸页上，序曲给人声留白。"],[20.61,"museum","框内已有答案 · 入廊","日文从右侧立轴自上而下读。画框缺了一条边，完整的歌词承担那条边。"],[22.75,"museum","框内已有答案 · 掠过","日文从右侧立轴自上而下读。画框缺了一条边，完整的歌词承担那条边。"],[24.94,"museum","框内已有答案 · 私藏","日文从右侧立轴自上而下读。画框缺了一条边，完整的歌词承担那条边。"],[26.78,"museum","框内已有答案 · 熟悉","日文从右侧立轴自上而下读。画框缺了一条边，完整的歌词承担那条边。"],[29.15,"museum","框内已有答案 · 相遇","日文从右侧立轴自上而下读。画框缺了一条边，完整的歌词承担那条边。"],[31.09,"gear","再多一道折 · 啮合","句子横跨连续纸面，字身随纸面倾斜；一枚朱红小折角钉住末字。"],[33.52,"gear","再多一道折 · 缺口","句子横跨连续纸面，字身随纸面倾斜；一枚朱红小折角钉住末字。"],[37.79,"archive","再多一道折 · 印存","句子横跨连续纸面，字身随纸面倾斜；一枚朱红小折角钉住末字。"],[43.53,"archive","再多一道折 · 再添一格","句子横跨连续纸面，字身随纸面倾斜；一枚朱红小折角钉住末字。"],[48.08,"kiss","请求与印痕 · 将触","一句话在折缝两边保持顺序，边界随呼吸缩窄。"],[52.25,"kiss","请求与印痕 · 余温","一句话在折缝两边保持顺序，边界随呼吸缩窄。"],[55.03,"echo","水纹记得 · 潮起","一个个音组构成主浪的浪脊，前后的细波沿着字的基线起伏。"],[59.47,"echo","水纹记得 · 回流","一个个音组构成主浪的浪脊，前后的细波沿着字的基线起伏。"],[63.47,"echo","水纹记得 · 应声","一个个音组构成主浪的浪脊，前后的细波沿着字的基线起伏。"],[67.55,"echo","水纹记得 · 漫出","一个个音组构成主浪的浪脊，前后的细波沿着字的基线起伏。"],[73.58,"archive","暗室里的空白 · 换页","字形是遮光物。亮面走过时，字在纸上由反白变深色，仍可连续读完。"],[80.66,"camera","暗室里的空白 · 对焦","字形是遮光物。亮面走过时，字在纸上由反白变深色，仍可连续读完。"],[82.66,"camera","暗室里的空白 · 松框","字形是遮光物。亮面走过时，字在纸上由反白变深色，仍可连续读完。"],[84.85,"camera","暗室里的空白 · 潜影","字形是遮光物。亮面走过时，字在纸上由反白变深色，仍可连续读完。"],[86.66,"projector","暗室里的空白 · 投影","字形是遮光物。亮面走过时，字在纸上由反白变深色，仍可连续读完。"],[89.12,"solitude","牵引 · 平静","每个字落在绷线的一个受力点上，句子的弧度随张力收紧。"],[90.99,"solitude","牵引 · 同频","每个字落在绷线的一个受力点上，句子的弧度随张力收紧。"],[93.43,"solitude","牵引 · 牵引","每个字落在绷线的一个受力点上，句子的弧度随张力收紧。"],[95.45,"solitude","牵引 · 裂口","每个字落在绷线的一个受力点上，句子的弧度随张力收紧。"],[97.64,"kiss","灼印 · 回返","请求跨越折脊；随后两句刻进感光纸的正负两面。"],[103.48,"kiss","灼印 · 灼痕","请求跨越折脊；随后两句刻进感光纸的正负两面。"],[107.93,"burn","灼印 · 遮去","请求跨越折脊；随后两句刻进感光纸的正负两面。"],[112.12,"burn","灼印 · 留底","请求跨越折脊；随后两句刻进感光纸的正负两面。"],[114.84,"echo","声带的背面 · 暖潮","英文音组成为胶片上的墨迹，长句沿胶片中轴展开，上下齿孔反向滑动。"],[119.1,"echo","声带的背面 · 越岸","英文音组成为胶片上的墨迹，长句沿胶片中轴展开，上下齿孔反向滑动。"],[123.18,"echo","声带的背面 · 呼应","英文音组成为胶片上的墨迹，长句沿胶片中轴展开，上下齿孔反向滑动。"],[127.67,"echo","声带的背面 · 涌出","英文音组成为胶片上的墨迹，长句沿胶片中轴展开，上下齿孔反向滑动。"],[135.62,"echo","声带的背面 · 远音","英文音组成为胶片上的墨迹，长句沿胶片中轴展开，上下齿孔反向滑动。"],[139.75,"projector","声带的背面 · 空转","英文音组成为胶片上的墨迹，长句沿胶片中轴展开，上下齿孔反向滑动。"],[149.23,"time","时间的内圈 · 知晓","歌词沿一段开口的上圆弧排列，时间的刻度从字间通过。"],[155.02,"time","时间的内圈 · 终点","歌词沿一段开口的上圆弧排列，时间的刻度从字间通过。"],[159.31,"time","时间的内圈 · 年轮","歌词沿一段开口的上圆弧排列，时间的刻度从字间通过。"],[165.79,"memory","时间的内圈 · 辨认","歌词沿一段开口的上圆弧排列，时间的刻度从字间通过。"],[168.51,"memory","抽走一根线 · 重声","这一句本身是一条纬线。字脚被几根经线压住，字身保持完整；断句时两段纸带轻微错位。"],[172.03,"memory","抽走一根线 · 双印","这一句本身是一条纬线。字脚被几根经线压住，字身保持完整；断句时两段纸带轻微错位。"],[174.27,"memory","抽走一根线 · 归拢","这一句本身是一条纬线。字脚被几根经线压住，字身保持完整；断句时两段纸带轻微错位。"],[176.95,"memory","抽走一根线 · 退潮","这一句本身是一条纬线。字脚被几根经线压住，字身保持完整；断句时两段纸带轻微错位。"],[178.52,"memory","抽走一根线 · 回纹","这一句本身是一条纬线。字脚被几根经线压住，字身保持完整；断句时两段纸带轻微错位。"],[180.72,"memory","抽走一根线 · 越过","这一句本身是一条纬线。字脚被几根经线压住，字身保持完整；断句时两段纸带轻微错位。"],[183.38,"memory","抽走一根线 · 展开","这一句本身是一条纬线。字脚被几根经线压住，字身保持完整；断句时两段纸带轻微错位。"],[187.39,"memory","抽走一根线 · 复印","这一句本身是一条纬线。字脚被几根经线压住，字身保持完整；断句时两段纸带轻微错位。"],[191.5,"memory","抽走一根线 · 对位","这一句本身是一条纬线。字脚被几根经线压住，字身保持完整；断句时两段纸带轻微错位。"],[194.63,"memory","抽走一根线 · 回荡","这一句本身是一条纬线。字脚被几根经线压住，字身保持完整；断句时两段纸带轻微错位。"],[195.66,"memory","抽走一根线 · 定纹","这一句本身是一条纬线。字脚被几根经线压住，字身保持完整；断句时两段纸带轻微错位。"],[196.86,"memory","抽走一根线 · 送出","这一句本身是一条纬线。字脚被几根经线压住，字身保持完整；断句时两段纸带轻微错位。"],[200.09,"fragment","抽走一根线 · 切片","这一句本身是一条纬线。字脚被几根经线压住，字身保持完整；断句时两段纸带轻微错位。"],[204.22,"fragment","抽走一根线 · 缝合","这一句本身是一条纬线。字脚被几根经线压住，字身保持完整；断句时两段纸带轻微错位。"],[208.78,"fragment","抽走一根线 · 错拍","这一句本身是一条纬线。字脚被几根经线压住，字身保持完整；断句时两段纸带轻微错位。"],[212.88,"fragment","抽走一根线 · 定影","这一句本身是一条纬线。字脚被几根经线压住，字身保持完整；断句时两段纸带轻微错位。"],[215.26,"kiss","放手 · 最后一折","句子横跨纸缝；余音抽成线，接到下一镜风的起笔。"],[221.63,"wind","放手 · 松开","句子横跨纸缝；余音抽成线，接到下一镜风的起笔。"],[225.93,"wind","下午经过纸面 · 风起","两句日文分别成为风的两次弯折，尾字略抬；器乐尾奏只保留延长的风线。"],[230.24,"wind","下午经过纸面 · 追光","两句日文分别成为风的两次弯折，尾字略抬；器乐尾奏只保留延长的风线。"],[235.47,"wind","下午经过纸面 · 午后","两句日文分别成为风的两次弯折，尾字略抬；器乐尾奏只保留延长的风线。"]];
+const canvas=el('screen');let ctx=canvas.getContext('2d');const ink='#172e39',TAU=2*Math.PI;
+const paper='#e9e4d4',copper='#d95136',blue='#25536a',ice='#9bb6b6',bone='#f1dfbb';
+const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n)),lerp=(a,b,x)=>a+(b-a)*x;
+function smooth(x){x=clamp(x);return x*x*(3-2*x)}
+function noise(i){let z=Math.sin(i*91.73+371.1)*13758.545;return z-Math.floor(z)}
+function surface(w,h){let c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
+function stroke(pts,color,width=1,fill){ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));if(fill){ctx.closePath();ctx.fillStyle=fill;ctx.fill()}if(color){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()}}
+function line(x,y,u,v,c,w=1){stroke([[x,y],[u,v]],c,w)}
+function oval(x,y,a,b,r,c,w=1,fill){ctx.beginPath();ctx.ellipse(x,y,Math.max(.01,a),Math.max(.01,b),r,0,TAU);if(fill){ctx.fillStyle=fill;ctx.fill()}if(c){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke()}}
+function track(fn,n,c,w=1){let pts=[];for(let i=0;i<=n;i++)pts.push(fn(i/n));stroke(pts,c,w)}
+function transform(x,y,a,s,fn){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(s,s);fn();ctx.restore()}
+function textAt(str,x,y,font,c){ctx.font=font;ctx.fillStyle=c;ctx.fillText(str,x,y)}
+function ground(top,bottom){let g=ctx.createLinearGradient(0,0,1300,700);g.addColorStop(0,top);g.addColorStop(1,bottom);rect(-650,-420,2700,1480,g)}
+function fold(x,y,s=1,a=-.18,alpha=1){
+ ctx.save();ctx.globalAlpha*=alpha;transform(x,y,a,s,()=>{stroke([[-34,1],[1,-16],[31,1],[0,16]],null,1,copper);stroke([[-34,1],[0,16],[1,-1]],null,1,'#91392f');stroke([[1,-16],[31,1],[1,-1]],null,1,'#e9825c');stroke([[-34,1],[1,-1],[31,1]],bone,1);line(1,-1,0,16,ink,.8)});ctx.restore()
+}
+const grainCanvas=surface(220,220),gc=grainCanvas.getContext('2d'),pixels=gc.createImageData(220,220);
+let seed=881;for(let i=0;i<pixels.data.length;i+=4){seed=(Math.imul(seed,1664525)+1013904223)>>>0;let n=seed>>>24;pixels.data.set([n,n,n,29],i)}gc.putImageData(pixels,0,0);const texture=ctx.createPattern(grainCanvas,'repeat');
+function finish(){ctx.save();ctx.globalCompositeOperation='soft-light';rect(0,0,1400,640,texture);ctx.restore()}
+function hatchDisc(x,y,r,fill,edge,angle=.3){ctx.save();ctx.translate(x,y);ctx.rotate(angle);oval(0,0,r,r,0,null,0,fill);for(let k=-r+2;k<r;k+=4.6){let dx=Math.sqrt(r*r-k*k);line(-dx,k,dx,k,edge,.76)}ctx.restore()}
+function register(x,y,r,c){line(x-r,y,x+r,y,c,.9);line(x,y-r,x,y+r,c,.9)}
+// An engraved twisted strip. Sorting small facets by depth keeps the far turn behind the near one.
+function afternoon(j,t,p){ground('#e6dbc0','#f7e4b6');let travel=clamp((t-221.63)/30.4),cx=1040;oval(cx,188,104,104,0,null,0,'#f9eccf');
+ for(let band=0;band<3;band++){let y=381+band*69;let fn=(q,k)=>{let x=-25+q*1450;return [x,y+31*Math.sin(q*6+band+travel*.6)+Math.sin(q*13+t*.18+k*.023)*(12+band*4)+k*2.6]};let pts=[];for(let n=0;n<=75;n++)pts.push(fn(n/75,0));stroke([...pts,[1440,640],[-30,640]],null,1,['#c1bf9e','#91a186','#596f62'][band]);for(let k=0;k<36;k++)track(q=>fn(q,k),88,band===2?'#bcc29f':'#e4d9b4',.85)}
+ let u=clamp((t-222.9)/23),x=lerp(265,1503,u),y=330-150*u+35*Math.sin(u*TAU*1.2);
+ 
+ fold(x,y,1.08-u*.52,Math.sin(t*.6)*.24-.18);
+ if(t>247.7){rect(0,0,1400,640,'rgba(29,47,51,'+smooth((t-247.7)/4.28)+')')}
+}
+
+const refrain='Oh oh oh oh, oh-woah, oh oh oh, oh-woah';
+const response='Oh oh oh oh, oh-woah, oh oh oh';
+const love="I love you more than you'll ever know";
+const remember='忘れられない人';
+const voiceLines=[
+ null,
+ '初めてのルーブルは','なんてことはなかったわ','私だけのモナリザ','もうとっくに出会ってたから',
+ '初めてあなたを見た','あの日動き出した歯車','止められない喪失の予感',
+ 'もういっぱいあるけど','もう一つ増やしましょう','Can you give me one last kiss?','忘れたくないこと',
+ refrain,'Oh oh oh oh　忘れたくないこと',response+' (oh oh)','Oh oh oh oh, '+love+', oh',
+ null,
+ '「写真は苦手なんだ」','でもそんなものはいらないわ','あなたが焼きついたまま','私の心のプロジェクター',
+ '寂しくないふりしてた','まあ、そんなのお互い様か','誰かを求めることは','即ち傷つくことだった',
+ 'Oh, can you give me one last kiss?','燃えるようなキスをしよう (ooh)','忘れたくても','忘れられないほど',
+ refrain,'Oh oh oh oh, '+love,response+' (oh oh)','Oh oh oh oh, '+love+', oh',love,
+ null,
+ 'もう分かっているよ','この世の終わりでも','年をとっても',remember,
+ refrain,remember+'　'+remember,remember,response+' (oh oh)',remember,love,
+ refrain,remember+'　'+remember,remember,response+' (oh oh)',remember,'Oh oh oh oh, '+love,
+ '忘れられな、忘れられな','忘れられな、'+remember,'忘れられな、忘れられな',remember,love,'Ooh',
+ '吹いていった風の後を','追いかけた　眩しい午後',null
+];
+
+const C={ivory:'#efe9d6',black:'#202e31',blue:'#193d58',red:'#b84432',pink:'#dc7758',mint:'#9fb9ab',gray:'#8a958c',sand:'#d6c4a1'};
+const sizes=new Map();
+function fontFor(words,size){return (/^[\x00-\x7F]+$/.test(words)?'italic ':'')+'500 '+size+'px Georgia,"Yu Mincho","MS Mincho","Microsoft YaHei",serif'}
+function typeMetrics(words){if(!sizes.has(words)){ctx.font=fontFor(words,100);const chars=Array.from(words),adv=chars.map(a=>ctx.measureText(a).width+(a===' '?0:2.5));sizes.set(words,{chars,adv,total:adv.reduce((a,b)=>a+b,0)})}return sizes.get(words)}
+function compose(words,cx,width,maxSize,baseline,color,options={}){
+ if(!words)return;const m=typeMetrics(words),size=Math.min(maxSize,width*100/m.total),scale=size/100,span=m.total*scale;let x=cx-span*.5;
+ ctx.font=fontFor(words,size);ctx.textAlign='center';
+ for(let k=0;k<m.chars.length;k++){const w=m.adv[k]*scale,px=x+w/2,y=baseline(px),slope=(baseline(px+1)-baseline(px-1))*.5,dy=options.offset?.(k,m.chars.length)||0;
+ ctx.save();ctx.translate(px,y+dy);ctx.rotate(Math.atan(Math.max(-.53,Math.min(.53,slope))));ctx.fillStyle=typeof color==='function'?color(px):color;
+ if(options.halo){ctx.lineWidth=3;ctx.lineJoin='round';ctx.strokeStyle=options.halo;ctx.strokeText(m.chars[k],0,0)}ctx.fillText(m.chars[k],0,0);ctx.restore();x+=w}
+ ctx.textAlign='start';return span
+}
+function poly(pts,fill,edge=null,lw=1){stroke(pts,edge,lw,fill)}
+function notches(x,y,n,c,h=8,step=12){for(let k=0;k<n;k++)line(x+k*step,y,x+k*step,y+(k%5?h*.47:h),c,.8)}
+function rotatePaper(x,y,a,fn){ctx.save();ctx.translate(x,y);ctx.rotate(a);fn();ctx.restore()}
+function lead(j,t,p){
+ ground('#d1ceba','#f1e6cd');const ang=-.115+.04*Math.sin(t*.18);
+ rotatePaper(700,311,ang,()=>{poly([[-545,-225],[29,-199],[561,-238],[560,207],[29,249],[-545,213]],'#969c8a');poly([[-553,-239],[20,-212],[20,232],[-553,199]],C.ivory);poly([[20,-212],[553,-253],[553,191],[20,232]],'#c0c7b1');
+ for(let k=0;k<43;k++){let a=k*.038+t*.06;track(q=>[-554+q*1098,-45+73*Math.sin(q*TAU+a)+k*1.5-Math.abs(q-.52)*25],76,k%7===0?'#7c948b':'#a8b7a7',.8)}
+ ctx.font='italic 105px Georgia';ctx.fillStyle=C.blue;ctx.fillText('One Last',-439,-38);ctx.fillText('Kiss',-427,69);textAt('宇 多 田 ヒ カ ル',-420,139,'17px serif',C.blue);
+ fold(117,18,.85+.35*Math.sin(t*.14),-.17);notches(373,147,11,C.blue)});
+}
+function exhibition(j,t,p,w){
+ ground('#eae5d4','#c4ccb9');let shift=(t-20.61)*12;let rx=930-shift,top=88;for(let k=0;k<7;k++){let x=91+k*108-shift*.5,y=89+k*15,width=615-k*70,height=378-k*36;poly([[x,y],[x+width,y-12],[x+width,y+height],[x,y+height+22]],k%2?'#d0d7c5':'#e7e4d1','#89998f',.8)}
+ const x=rx+35,chars=Array.from(w),fs=Math.min(46,415/chars.length),step=fs*1.12,base=306-(chars.length-1)*step/2;
+ poly([[rx-314,top],[rx+12,top],[rx+12,518],[rx-314,518]],'#eeead9');
+ stroke([[rx+4,top],[rx-314,top],[rx-314,518],[rx+4,518]],C.blue,3);line(x,top,x,base-fs*.78,C.red,1.6);line(x,base+(chars.length-1)*step+fs*.59,x,518,C.red,1.6);
+ ctx.font=fontFor(w,fs);ctx.textAlign='center';ctx.fillStyle=C.blue;chars.forEach((g,k)=>ctx.fillText(g,x,base+k*step+fs*.32));ctx.textAlign='start';
+ for(let k=0;k<53;k++){let a=k/53*TAU+t*.05;line(rx-167+Math.cos(a)*82,287+Math.sin(a)*108,rx-170+Math.cos(a+.51)*49,287+Math.sin(a+.51)*75,'#a7b5a6',1)}
+ 
+}
+function accordion(j,t,p,w){
+ ground('#213a43','#3b5455');let start=103,y=164,span=1188,h=259,panel=span/6,amp=29+13*Math.sin(t*.48);
+ const ridge=x=>{let u=(x-start)/panel,k=Math.floor(u),f=u-k;return amp*(k%2===0?f:1-f)};
+ for(let k=0;k<6;k++){let x=start+k*panel,a=ridge(x+.01),b=ridge(x+panel-.01);poly([[x,y+a],[x+panel,y+b],[x+panel,y+h+b],[x,y+h+a]],k%2?'#ccbea1':C.ivory);for(let z=0;z<10;z++)line(x+4,y+34+z*2+a,x+panel-3,y+34+z*2+b,k%2?'#aa9d81':'#c9c4aa',.75)}
+ const base=x=>y+158+ridge(x);compose(w,700,1080,70,base,x=>x<700?C.blue:'#83372c');fold(1177,y+194+ridge(1177),.83);
+}
+function pages(j,t,p,w){let hot=[25,26].includes(j),gap=(j===11||j===55?lerp(4,35,p):lerp(32,4,p));ground(hot?'#50342d':'#172f3a',hot?'#a8684e':'#344a4a');
+ const center=700+22*Math.sin(t*.3),slope=.16+.049*Math.sin(t*.53),left=center-gap,right=center+gap,top=x=>180-Math.abs(x-center)*slope;
+ poly([[70,top(70)],[left,top(left)],[left,492],[70,492-(left-70)*slope]],hot?'#e0b18d':'#ece3cc');
+ poly([[right,top(right)],[1330,top(1330)],[1330,492-(1330-right)*slope],[right,492]],hot?'#9f392f':'#b7503c');
+ for(let k=0;k<22;k++)track(q=>{let x=86+q*(left-90);return [x,top(x)+31+k*2.1]},22,'#a8a68e',.7);
+ for(let k=0;k<22;k++)track(q=>{let x=right+7+q*(1318-right);return [x,top(x)+31+k*2.1]},22,'#d89b7e',.7);
+ let first=Math.ceil(w.length*.5);let space=w.lastIndexOf(' ',first);if(space>0)first=space;let a=w.slice(0,first).trim(),b=w.slice(first).trim();if(w.length<6){a=w;b=''}
+ const max=63;compose(a,(77+left)*.5,left-121,max,x=>top(x)+196,C.blue);compose(b,(right+1322)*.5,1280-right,max,x=>top(x)+196,C.ivory);fold(center,475,.63,0)
+}
+function crest(j,t,p,w){ground('#233c4b','#8bada2');let cx=952+20*Math.sin(t*.09);hatchDisc(cx,156,73,'#efcf9c','#b6af8f',-.28);
+ let base=x=>296+37*Math.sin(x*.005+t*.36)+13*Math.sin(x*.009-t*.24);
+ for(let n=0;n<4;n++){let f=x=>base(x)+46+n*51+18*Math.sin(x*.007+n*1.8+t*.16);let arr=[];for(let x=-9;x<=1418;x+=9)arr.push([x,f(x)]);poly([...arr,[1418,646],[-9,646]],['#94aea0','#728e84','#486d69','#274a50'][n]);
+ for(let k=1;k<16;k++)track(q=>{let x=q*1410-5;return [x,f(x)+k*3+Math.sin(x*.006+k*.13)*3]},85,'#adc0ad',.8)}
+ let width=compose(w,700,1210,66,base,'#fff0d3',{halo:'#314d54'});for(let [x1,x2] of [[0,694-width/2],[705+width/2,1400]])track(q=>{let x=lerp(x1,x2,q);return [x,base(x)-9]},28,bone,1);
+ fold(159+40*p,base(159)+58,.47,-.21)
+}
+function contactPrint(j,t,p,w){
+ ground('#262b2b','#52514a');ctx.save();ctx.translate(702,313);ctx.rotate(-.037);
+ rect(-540,-226,1095,469,'#172021');rect(-551,-238,1098,467,'#e2dac1');rect(-521,-211,1040,411,'#35433f');
+ let disk=(light)=>{for(let k=0;k<66;k++){let a=k*TAU/66+t*.063;line(-224+116*Math.cos(a),-26+116*Math.sin(a),-224+90*Math.cos(a+.32),-26+90*Math.sin(a+.32),light?'#819185':'#6f8178',1.4)}oval(245,-38,135,49,-.61,light?'#7f9184':'#89978a',2)};
+ let base=x=>30+10*Math.sin((x+314)*.005+t*.2),letters=c=>compose(w,0,906,66,base,c);
+ disk(false);letters('#f9eed6');const slit=-390+730*(.5+.5*Math.sin(t*.51));ctx.save();ctx.beginPath();ctx.moveTo(slit-155,-211);ctx.lineTo(slit+148,-211);ctx.lineTo(slit+34,201);ctx.lineTo(slit-269,201);ctx.closePath();ctx.clip();rect(-521,-211,1040,411,'#c6cfbc');disk(true);letters('#1c373e');ctx.restore();
+ register(-482,-173,8,'#acaf99');register(474,165,8,'#acaf99');ctx.restore()
+}
+function filaments(j,t,p,w){ground('#ede3cb','#c4ceba');let sag=74-65*clamp((t-89.12)/8.52),base=x=>218+sag*Math.sin(Math.PI*(x-70)/1260)+10*Math.sin(x*.006+t*.4);
+ for(let k=0;k<52;k++){let u=(k-26)/26;track(q=>{let x=q*1400;return [x,base(x)+55+u*(18+102*Math.abs(q-.5)*2)+19*Math.sin(q*4.0+u*1.6)]},72,k<26?'#6f8c89':'#ad7059',.8)}
+ let width=compose(w,700,1000,66,base,C.blue);for(let [x1,x2] of [[30,692-width/2],[708+width/2,1370]])track(q=>{let x=lerp(x1,x2,q);return [x,base(x)-8]},26,C.red,1.6);fold(700,base(700)+66,.63)
+}
+function filmAngle(t){return lerp(-.037,-.105+.019*Math.sin(t*.27),smooth((t-114.84)/3.6))}
+function directFilm(j,t,p,w){ground('#d9c8a6','#e9e1ca');ctx.save();ctx.translate(700,310);ctx.rotate(filmAngle(t));
+ rect(-850,-181,1700,358,'#293b40');rect(-850,-140,1700,272,'#b24a39');
+ for(let k=0;k<41;k++){let x=-840+(k*48+t*91)%1840;rect(x,-168,23,13,'#d8cbaa');rect(x,147,23,13,'#d8cbaa')}
+ for(let k=0;k<32;k++){let x=-780+(k*83+t*31)%1630;let y=k%2?95:-102;line(x,y,x+22+19*Math.sin(t+k),y+6*Math.sin(k),k%3?C.ivory:C.blue,k%3?2:6)}
+ let base=x=>22+12*Math.sin(x*.0045+t*.56);compose(w,0,1195,67,base,'#fff0d2');
+ for(let k=0;k<16;k++){let x=-721+(k*113+t*14)%1510;oval(x,101+Math.sin(k+t*.21)*13,2+noise(k)*11,2+3*noise(k+33),-.43,null,1,'#822f2d')}
+ ctx.restore()
+}
+function timeDial(j,t,p,w){ground('#152c39','#334a4b');let x=700,y=382,r=199;
+ hatchDisc(x,y,r,'#c8ad89','#a79076',.26);let a=(t-149.23)/19.28;oval(x-190+305*a,y-31,159,159,0,'#ae9581',1.2,'#233b43');
+ for(let k=0;k<112;k++){let ang=k/112*TAU+t*.021;line(x+225*Math.cos(ang),y+225*Math.sin(ang),x+(k%6?229:239)*Math.cos(ang),y+(k%6?229:239)*Math.sin(ang),ice,.9)}
+ let base=xx=>94+.00059*(xx-x)*(xx-x);compose(w,x,685,59,base,bone);fold(x+244*Math.cos(t*.18),y+140*Math.sin(t*.18),.7)
+}
+function loom(j,t,p,w){let dark=j>=45&&j<=50;ground(dark?'#193640':'#e5e0ca',dark?'#486058':'#cfccb5');let tc=dark?bone:C.blue,sw=dark?'#bc775c':'#b34f3b';let jump=j>=51?Math.sin(p*Math.PI)*(j%2?17:-17):0;
+ let center=307+22*Math.sin(t*.37),base=x=>center+19*Math.sin((x-700)*.005+t*.29);for(let n=0;n<85;n++){let ax=99+n*14.4;track(q=>[ax+22*Math.sin(q*TAU+ax*.004+t*.14)*Math.sin(Math.PI*q),62+q*499],40,dark?'#718e87':'#9ea99b',.95)}
+ for(let k=0;k<65;k++){let zz=70+k*7.5;track(q=>{let x=91+1218*q;return [x,zz+18*Math.sin(q*6.2+t*.28+zz*.006)+8*Math.sin(q*15-zz*.019)]},70,k%6?dark?'#79998c':'#a5afa0':sw,k%6?.7:1.3)}
+ // The weft band holds the type. Alternating warp strands pass over its lower selvage.
+ let stripe=[];for(let x=77;x<1335;x+=8)stripe.push([x,base(x)-61]);for(let x=1333;x>=77;x-=8)stripe.push([x,base(x)+17]);poly(stripe,dark?'#254341':'#ece3c8');
+ const offset=(k,n)=>k<n/2?-jump*.5:jump*.5;
+ compose(w,700,1155,61,base,tc,{offset});
+ for(let k=0;k<42;k++){let x=104+k*28.8,y=base(x);line(x,y-1,x+1.4,y+20,dark?'#8a9f8b':'#abae90',1.25)}
+ for(let k=0;k<4;k++)track(q=>{let x=83+1234*q;return [x,base(x)+20+k*2]},82,sw,.9);fold(1175,base(1175)+31,.46)
+}
+function breeze(j,t,p,w){afternoon(j,t,p);if(!w)return;
+ let base=x=>231-52*Math.sin((x-80)*.004+t*.16)-.05*(x-700);
+ let span=compose(w,679+36*p,891,63,base,'#374d44');for(let k=0;k<7;k++){for(let [lo,hi] of [[-10,670+36*p-span/2],[687+36*p+span/2,1410]])track(q=>{let x=lerp(lo,hi,q);return [x,base(x)-12+Math.sin(q*4+k*.2)*k*2]},34,k===0?'#996348':'#b9aa88',k===0?1.5:.6)}
+}
+function paintedWord(j,t){
+ const w=voiceLines[j]||'',p=clamp((t-cues[j][0])/((cues[j+1]?.[0]??252.0267)-cues[j][0]));
+ const k=score.findLastIndex(ch=>j>=ch[0]);let form=score[k][5];
+ const renderers={cover:lead,frame:exhibition,pleat:accordion,hinge:pages,wave:crest,negative:contactPrint,thread:filaments,scorch:j<=26?pages:contactPrint,film:directFilm,clock:timeDial,weave:loom,release:j===56?breeze:pages,wind:breeze};
+ renderers[form](j,t,p,w);finish()
+}
+
+const sound=Uint8Array.from(atob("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uH4psZVYncqQrLx2m698omwngoY7/9pfhZ10tZdlcKZ1fms6fmRcgJJ2g7KIh6VzebWJpO2e5ct7za6lcoyWd5KAhXprqbyDq8KGpbJ0n8J9n757mrSD/8ppnsaZZsKcjbuZh7CciKyLiLCNiI9rmJRikZVb+r1IvnY0W1UyKUcwGko7LF1PIEpBGERIEjc1EDc3LnhQ9bND/44+e1szeFs5jmdCi2g9jmlDtpdOsM5ucL9vp9iC0MV0caR5f2w7jnE4pIRDqa9iq89rqrRdorBZqZdG5spw/7h2YqCLkp+FeZ58fqGIgs2ifLaOf8Obg3BJhX9J/8xwm6SBV391L4Z2KJuNMqOcKJSZJISCI4dzFkU2lZhP/9dVcohglYZPhGM6blU+fK1zrNyWedGkl7qWfK2RtdaO+buC1cihlce6isC7pNLEp8KNnKxpqb6QkLiQi6GI/+uYu7d6dq+FfriKcbyMd6iCe6maaa2qjKaUfp+Jh76V/suBrKd8VpCGNZWKMaaUPpONLoJzKZGLJZCQK6CSudKN76lTnn5FfHRAWm9IbY1XrJ5Ot6pHsJlQs8p1r8d4/eR2w699uZxnaHNPj4FPgn5kldKig6mIisKTaMCVN8GY/+93n8+fhZB5gJSElqeRkZ97iaqXmbaslbuUhreKqcqG/+SK8a2XrpWBp45Xl3lVkZWaiJu0gZV8frqggKyS2tuR/blsk5pkkql8ZZd3dIZmdK6rcZGcgZV7b3ZcdJBr/9hhxqp/m5mDbpqKkrqXg8Snkc+ghtWYf72EfsOLg8Rz//Jq/6NX25lijXpQcGRNVlxYWF1FZW5edp6QToNtxvVw/8885YM0wnY5c007cmFeTY2DYpVzOXVcK3hgGktD//9c/6cu9YY+sYhzVn5xc25uWWFdX1RLbH10joVYeqde/+dj/6lQ6opSnG9bZHducK2ZjZZ3ho5lgoZcTnVbvv9r/8dZpYJUvXlFpH1JtYtUg4JphnJFi5B1jbaNNG9h//9l/9E2/6Y0/5I4iWw7h5VnoKl6lYRTc2hMIlZALnRB//9T/7cs/686zKVfk4xId5FllqlsmK9dkcJ5ns1ewf98//9S55BP2I9QXnNSOmpOgcKUi41yl6dvmJNgj35Uu+B3/9VRm31L0YU2kW83sXU1nGtTh2o4h4Nufol0d25S//Fc/6Uzn3IxuHY2kms5sJNnn6x8hphlYodgHVU+VaRR/+E0wnsl8JJEt6Jun41TrZJhiYRHhnlLh65im8hXvP9z/+Nj/7lV+J1Uh39LV25MgbWHc5R+cpVucodtd3JH//Zh/7dR/5ZCmoFLdIBKXZVTgI5rcXRDb6SOZJJ3TJVj//JY/6dK/41DhWI3f2EzhaB9ZZtvbYVea4hmRKGGZMll//9d4qVk/8J7hrSBjqtsYJxrW5hjcpRme31XeIhS0PZo/95jx6SGqJNykolqtaeAgOiomNGbkLltkJN2lI9t//+A/75f6ZhTw4RLaVpDYmdaaXlXUmZEW6GVM4d0R6Vs//1I/5Ax6IU2c2NASlhEZoR5b5d9VmZaK1hPGUI6oudY/9k25oEr7JRlUnhyVXJcZ2xrVl5LZWpWjZNckYpAzPty/8dg5ZpiqnJMUlRGeoNveaqAbrFtd852a31NbYBR//9a/7Vc75pPx5dIam0/gG9Wh3FId2tERZiTMpB7Wqhp/90+/ogz1Yg7qHxCUWE5cq+UdIp3bmlIO0U1FUQ0y/9a//Fk65hBqpNgfY1lXoZTXGlfdVg0gGtWm41Ob28z//99/8Vn4JtUnKpxQZRhSJF/bIllhXtPeXRPeHZGeaxb//9y7p9aqYdKioRHo41Cn5Bbj4xPhYdYY56PLod/hM53/+JElm8soIdAf2tCr31Tn7SRgJtujJtiYXlOH1hA5t5T/7gxvYI27LVvnahtsp1ll5tteYRPTI1yiHxQZnJJ//96/79Xz5VaXn9XeolGcKSDYZSGd4mEdINlcZ2Bn89j/+xL/7tN1KxNmq1ceZNPhHpmaXdjeIx6gJCAQFxdibxc/8hX1ote54tIa2s+knpaiayEaH93a29cO5V9L76R//99/858/KdwnJt4eZt5c65ziMR/c7p3dJ17Z4ZebrFu//Fs/7pp/8Zpq8WNeqGAmMKQl7CWg6iKccmPiLl9l/yR/+tu5aFowphvaYRuc4FsUpGYZ35rWJufbKyTXLyH+/x0/6dJ1IVMzIJaWnJiSXqGb5GKW5+YV3txN2ZlKXdr/+tb/6xH8aJoe455W3xsaXZ9VG9zYY+AlMmUlKdloc9t/+Rd75NP3K9oW6F6O4aAof++i8GMg8GAe7N/MZ9+wf+G/+Bb16Jfm7J1jq9tr71ujcOQga9ujbaNgqKASGh+//Bn/8I8/55A641Al3RLjpmInpaHjJV/Y5mTGW9tOJtr//RIyotD0JZet51zqKh6l5p8fI5wkJFzoeCJicBqqv+P//99/9Nu+rFhf6Ryev6nnPmwdvK9SNa8RfnGJ6iG8f+B8/+x//+w9Lt5kK55l7eGja6OisSjjdnGULjQNKCV/+13/92J/7ltp5tfaYFhf8ezkfKyf82ULo59IIeSWv/R//2OoKFy47GCn6ucoaF6nsGfh7CdcY+Kk82eacSYqf+a/89s2aWBuK6fOqSnQrm/f//dcMa6dM/Bc9vFgLKb//+U+tGL/7yDf/fGd/S4XOe8cv/RbtHFeNjdU9PQS+/e/+qR/9B/2s6bl8G2d8++kc7KZ/HLY83BMsPELcvGhv/C/9V5zad2+97Olta9QbG2WNDHXtrUZbW4etfbccLNu/+5/+F7/7Vy07e4nLKoncO8fejGisbEg83Riu3Yh+zS//+a8MB/1bCFqKayZbjRX8nmZNLDN6TBSdjoOeLgS93e/+B9/atr1biZaKanXbyyYs/bT9vXL8PAMcfINNTCuP+x/8Fu4ZZL0OXIXu7CV+3JZvDfWsXCcdTHmvzKY9K98/+i/8x11p5ztMS2cf/Bav/Ictq4Yqy8YMrLZbG2aM7J//SN/8x/sKmThcS4d8DFW6q1VbnCJKjFQcbWMrrDZ9fI/9dtsZNk562Qg42KYaGkg87GacbBMMLEKLa0Jrm73fuf/8du/9J9tcKzasu0l+jFff/Mc//JeOO+guK4cuPH//+T9bRuytmafuLDPsi1dOjUnf/Xfe3Ak+asgduwmOS0//uL/9CJ8cihdsewYtO6a8XAcLayf7XHV8TYKaW5sO6x/8eH/7Fs97WUg5WUbLLCmf/jg9i5cMazK6ixIZex//+T/8Vjka+FdMzDgsO5k8m+fNnIdbS7m/bajP/Hh/TH/+SD9b6K1baZZsXMRPTncP/tg/PFeO7GePLfb9fDivC9/+OQ6rWQt92te+ahYtSwYsC9ctCsa7u6Z73WPcTExuyp/79tw5pyw6+qXp20fKW+Z9DiabXFZJSnZGuIN62///+d/61+zKaLoqCzWJameKG+bZSqIpKyXrC0aaW2Xsaw//Sa/aNywZF7kYqEY5CXeafGYKS1bZ+kdeylfP+wfv+sdP+ubf+6SfHIT//cSevORenMQO7QOd/VOdnZOtPZNL7SNMjRN9HgONzfOe//M87oNLW8May/L7PPJ5vHKbTRIpm1IHiXJHqBI09FJU1LKUtFLUg4MFI+LVJDKEhCPL9/PenFNdjKMr6rKmZILkk0RNGNQeLHPLq+M36MLTwoKJK8K7W0MbOTL4tzNaePP//jO//VMMagIkkvKFAuK1A0MGFCNop6OqCPN5N8MGdQL5OKMaqhNLqtN8GyNraqMaeQL5ppMqFiPLlwQLhxQrt2Q8d1Tv6XQ9p/ObxzLpdeGkIpFCkbKZJZLqRlMZxeMpVaMI5jLo5dLZZuLYZkL7CqI6GhJIqFK6KZL6CcLZilLaCoJ5SgKn6CLIGMMGpeKVdRJDwuGjo6FzlFHDctIzw1KUM2JDsmLEs4LUorKEQlKD8fLEUdMUwcL0cbKz8bKkAdKUQgJD8dKEUgLEkiK0EfN6eHPs/lQKuYP6xpPaBmPLR0N9rbMsvEMMi3N//ZNvfRMvLSNr62NMrMMdrNMOLPLsOfOvvMLL7MKZaKJmBGKFIoNuLZNNnYMpyKPGEuSXMySXsyStfOPJ2PPNe3N/vVNf/bMeW6Ov/VOO6zOuSqOs6eQdihPq+cQb2YOpFfNoJhNqWMOebdNNjfMcrPLaCWKXxrLsPKNObnNeHYMtTBLrGzWcHBnvjCiPDCnu7Jc867Wry0P5unPI6LUJuBb4xbcIRXcGk7TU0yME02Ol46OmE+MmdMNF9ENVc4L0w7L1dAL1M8OUkgPUkeOUciMkYrN1AzOFMxOFcwNFYsM1ErNlMxTfGcSeibSNuQQ8B1NlJBNlVZOp5vVv+9ROmQQuyOKmk/GDEiKKmkLaeNMsmuMKKPQ//0QP/kP+XCP8+sOWxRNVU/PZBtQrGEO5VxOZ6JOaaOOcXKONHiO9btQM7iQsfVP8GlPL6aPMihMollMWM9OWxAPnJBVv+yT+aySt62SN65PcGjOI12R9CsTu3JSuvOSe7dRundP7aiOqaSN6FwNLOCLsLLO9fjOs3ePrmuPbO5PsnTO8LVRsrRRMa3OMC/NLnENra8NLuuNLi6NLjCOdvOOca2M7CfNbyoOMWtOsG8OtS5QeC6Re6+SfvIRuW7RtelPcCtQ8qvQ8ShP6aLRc+oOqeCLW5wNG5jP5R7QIJePqJ2PX1ZNH9aLGtRKmVSKmZKkJg9j6dQm6FLepBQf45XWI1cR5JqP4Nrc6ZkZIRacoFCWXI6Z3k+OFU4OVVNP11FTH9NQnFRNWVEM2lNNVxHGTQuGj0uGE4/IWBNLnBhLWxfLHZcM4RXLnxRM3lTMmhILFQ/NmIyM180NWVENWJLOnRWO25UQYJKP4daP4Vbz9Zxx6loioNbeGxUhnZQZXNWaodvYodtgayHbaZ/cqhzysFbx55YhX5YWHVTVYBKTpl0Pq6rJ4SGIXFzF2R/RayW+a9ckW1EfnBKVIBgSFpeNXZtKXNjOXZqpLVucYFklrh6/6tgo3pPZ4RtgZFscYNpfnpggZd0bpZ0IF1ZIH5l/+Zx3p9abYZOfXc8d3xNuYxMk4ZOjINVma6RlZp1nqNr/7BMqmwwhlIjTz8ySFpRQ1pjMouNH11YGltVElhOaI1a/6Y4j1ssd0wnWpRxSpNuM4dqLJt3KoaAm76JjL+F1dp5u6FqhIhdoL5ujbFmcaGIr6l4lpV9lqZ3i6Vugp9+/913iZxxt4taw4hkwodTsJVfmpFxkph3jKKFiJ17matn7bVVqY1eiHdUVmtXV4dYS7OnN5iVImZpIniAHGh5kapu/5lJlmtBa4pyVnJdRVhHNmxNIlNHWn1inolcf5Jgwrxu9cNdybJTpqdPqKlYn6Vwm8uHmbdplL93kbhroMRw/+2F+cZrqaBgoa1sn6BooLZ7k6yBmK2Ik8KqjbKXbKx2/9FzlKBxeI1uW4txS3NkS7inLYqfIXeEJK6qI6Wq+vaI+bNi0qFPj7N+o6x7lIZfmbZ+krd9oLR+n6x8kqp5/9BxnKdx77t8kKWTmKN/m7SYiLWbkap/l6GBmbmHo9+h/812qYNlmHpld2dZbn5jcY1pcppxWpeDb6uNbJ6DlLBy/61WmoViaXpaXH1WUZBxS6qoM5ecKYeFKZOTI4+a2NKJ46RarINQgqZ8eHtmbIt1cHZsTHZptJpuZHBrNZyH/8WMtJJ0i3NzVnJ1T3OAUY2Tcr+afauJbnFlc4Zpi8SE/9JidnhjyHlKRWlHcW9Nko5uhIhtfJ6Ee7CegJR4zdJ3/55Cjl44XVFKVH1sRXmBO3SGKZmTG26EE2uMIY6f+tqIwcCAk3tsWp+cX6uPOWppI3JzGVtepdKNkaJzVI1u9sl67K5vdqVxssGFkZ94a5SOd5eNfJ1wkpqFiJh1vc6FsK2Jy6V20aJ0sph2vptmo6Z7j6R2lqOFh8WvgK+Lt7181KprmYZiYYV5YI1zTJ+PQ5eeKYGQJoqSJoGWO52N/8humo5gtZBZyraDv6p4pqp4lrF5kqlup8V+aIFrl7J5/+V1ybh4XIt6YauBX6x/bbauaKyZd6ayc4OPdYaFyrR51q900IRZf5p4oaBqXqVcf6eEe5NrbamXbKiRdaqU/8t+rpB3lYWIW39tVoZ8VrihN521H3iXKbW4LM7BUMeu9N2avb+Umpyea6SgoauuYXx6iq+NiJ6QfY+QcquIk9mT/+Ccbq20qKilf6WrkKuspPDRg+rfkrqfj7Ojjse3//+i/8uE+6FvnYRmUYd6ipZ9VqeRZ5WFVr3CQrywW9+l/+po/7BV+51Si4JhZoloZa2ib8C1SZaSIn95J5SDnf+F/99J/5RK2JlfbomHgIV+UpKFZHxpSYV9g5Jxeo9m6v5q/8iH/L6wwra7WqCikJSKgsythaOBgYhsO7SOMq2A//957Lhz/9x72rlvmZxqYJmAl6eIoYZqlbenXMXAXMmV//VW+pVL/51IwI1ev4xedqGbLn2XKI+TJpKDG3R2hth2/8tH948/t4NHZd6mftijRpt5K3Zrd6SWmqiCe7yX//+R/85W/6Zbzq14f7yPVKmhscCwl6udjKuak7WakeGj//+U/8Rz/7pqq4lsUHxub4lyg52LboyLSa6qPsy1kv+P/+Ra/6VEpIJYWHNlhIhsZ8XFb6OdLYCLLqmaI4uH/P94/8NOtYBL0LWTp5d8v41omZKElYppq7WXgrKINJB6//+H/85Y/6FOanV0Q25xWZeVcfS8g8uReb+hd9emidWJ//+K/9yOy8GXnMyrZ5+Gj6KXbrmWPbO0RKCmMaSey/+c/+ST+sma4r2PcIp3nq2DmMy/NayvJI2ZKMHVIJSl4P6Q/9Fh6cZ39bBvfoplRY+QdqGObbeUdcanZYSGmMR8//+X/9Fy1aR2ZKyfhKeUebWwgcaem76ck6eIkriPqf+j/9SU/7dr1qFiaJ58h4pqV5uDYZRuRaeGR9e3RNeU4P+A/7xO/5hK35hibZtmW6R/gda6TLKZL4uTJ5GbMqWE//9t/51J9p1U0LuRjZ9yl6J+YIN1VXhrfpecV2xyhsF8//Wb/7J85Jt5ZIOEaI6CfqCdfs2xZbKjVKa2Taelpv+R/+KO/8OL4JxnZoJ2qZpxhZ+HPXR7O5uiQNDHN7qd/f92/7lJ4ZRMv4FfcnZkR4ibZ7mzVKmOI3NuGHCGXL10//+N9MRo/7FtZs6snqqBk359U4SJNpSGe8ylc5iBo/KE/+R0/8h0/82AsPWps6FuZrCtf6CYjJ6IipyLU4Z1zf+p//CN/7JqnrCUXYeFYnt3NZqlMZ6bQa+4O8nSN7mx//+I/6liu4ZWsJOVt4tssa2dW7DKLpmlMKacMqyjefeR/+1iy4xSuraIesa2hNmumfetkNGRRcGgj8Kke5l3zv+O/+B33at5hb6miL+tldGuZdfRb9zLd97FbOHWbbahT4aRcLmpcK99bK6cbs6pZ5qnM7TDHZq3I5umJbnTGHKIcJeab3+Ma5eta5zCaY+OaKK6ZbrQPLKhS8bCcNbFbea+hdK+is+0YeXqX8zSVKOtSJeSao54bIuGZZ6efZF7WsrebOD/eJyafKHGhtO6pLe3ltHCud+uxs6rz+vH//aQ+f3H/9W92sy9n8rQX8/RasDMWKmlULKwf8zQba6jiOmn/+m6/rqx7rSgiK3gP5zlYMn9XbLJQbfBZMPHXqbXpPjB/+qt3KOV2tTRb6PCTKnmZazlYLjhVsLnisjCZ5a77f+1/8d34o5VwpZyXXNzYaW8WdHfWNLDVra1VpepZ9DB//uh98CH/7l+a517XoVzcqyOjLOpPJ25ZcHGjqu6hOKV/8Zx7adm2LhxZqByWXx3penRgdjDUby8g7K/bJi8u/ah/7d595t9wq+bYoSJTX+Oo7GzUIutRZm/maiuXIOQ//+k/7+f/7eQdaK3X4aufqGzl823Vr+mer2pjpCFgemg//+v/72q8cS0kJ+6TJm5gLeTc7WQRq2ee86lhbmB1v+O/8OO/7OCz7uSep2cQKa6fsS5baiUU7Spe6uqYY6e//+V/7d5/6h1u52UWpKfbJaja7moT4WVYLbHntawaM6c//t5/6lZ96lkppJ0Qm9ub8/lcsnsR623b9jSh7O7jPbB/+SE6KB24aJsfI10SJp0aLaqdJOjVrfKh73PV5au7v+o/71m/5pi05V4aYeCVJuiXcm/bbesUp6iaKa2Xb65//+U+6tx/7Z9nrKcVKCLb6qoZrCLYaF9jaucfqODcd2Y//Z57Jdu+aVtkZKXPI2VZLO2btOuVpB/cbegZrWRwP+j/+KE+rSA3r+Oap6KRZSQhMmWWqqIXaedWZ2gUZN1//+H/8p0455nu5GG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ECQOESYPFCwQESgPEyoPECQOEyoRFi0PGDIRFSwQFy8REyUNECEMDR4MCxsMChkKChoLEB8LEiMMESYPFC0RDyMOESgQEygOFiwPGDQTGDUUFzQUEiwTDyYQDiIOEScPESUODh0LDx4LDh4LCxgKDBgJDx4LDRwMDRcJDBkKCxgLDigTDyYRDBoLDBgJDBgICxgKCxwNCxgKDx8MDhwKDRwMECMOEygQEiYPEB8NDBUIDRcJDBcJDhwLDRoKDh0LDyENDBkKDh8NECYPECgQDiENECYQEScQDR4NDyENCxkLDR8MDRsKDiANESUODR0MChYJCRIICBEHChcKDBoLDh0MDRwMEicPEi0SDBwLCRQICBEIChcJDBoKECcQEioQDyALCxgKChMJDRsLDBQHDBQIDBUIDR4NDR0NCxkLDRsLDBoKDR8NDyYQDiQPECcQEikPESMNCxcIChgKDBoKDh0LDh0LCxcJCRgMCRQHChYJCxcJCxUICxMIDBcKDh8NDRsKDiAODBkKDiEODB8NChgLCRQKDBcJDh0LDiENDyANEicQDhkJDRsLDBcJChQICxYJCxoLCRUJCRUJDyYQDiMODyQODRwLDBgJCxgKDB4NDBwLChgKDiAMDiAMDyENDx0LESIMESINESQOFjAREygODBcIEBwKDx8LDRsKDx8MESQODiEOECQNESYOEyoQDRwKEScPEykOFCgNEiYNFi4QEiQNEB8LDBsLCRcKCRYJCRUJChYJECALDh4LESQODiAMCxoLESUOEiQMEyYNEysQFS0RECYQDSEOChoLDiENCxcJDRwKDBkJChQHCRMIChYIChUHChQIChUICRIHCBIHCRkLCx8OCRQICRQICRIGCBEGCBQJCBQJCxYIChUICBEHDRwLDBgJDh0MDRsKChIHCRAGCRIHCRIHChQICxQHCxgJCRQHCRQHDBwLDBwLDB0L"),c=>c.charCodeAt(0));
+const charcoal='#273a3c', gold='#cfac78', ochre='#c06a47', pale='#f4e4c6';
+function imprint(x,y,r,turn,body='#b85840',vein='#f4bd8c',alpha=1){
+ ctx.save();ctx.translate(x,y);ctx.rotate(turn);ctx.globalAlpha*=alpha;
+ for(let k=0;k<8;k++){let a=k*TAU/8,span=.43+.07*noise(k+42),len=r*(.80+.2*noise(k+23));
+ const pt=(q,v)=>{let z=span*v*Math.sin(Math.PI*q)**.76,theta=a+z+.18*q*q,d=len*(.095+.905*q)*(1-.075*v*v);return [Math.cos(theta)*d,Math.sin(theta)*d*.86]};
+ let pts=[];for(let n=0;n<=23;n++)pts.push(pt(n/23,-1));for(let n=23;n>=0;n--)pts.push(pt(n/23,1));poly(pts,body,vein,.75);
+ for(let n=1;n<18;n++)track(q=>pt(q,n/9-1),24,vein,n%4?.65:1.1)}
+ oval(0,0,r*.145,r*.125,0,vein,.9,charcoal);
+ for(let h=0;h<31;h++){let a=h*2.4,rad=Math.sqrt(h/31)*r*.106;oval(Math.cos(a)*rad,Math.sin(a)*rad*.86,1,1,0,null,1,vein)}
+ ctx.restore()
+}
+function perforatedGear(x,y,r,n,theta,fill,split=0){
+ ctx.save();ctx.translate(x,y);ctx.rotate(theta);let teeth=[];
+ for(let i=0;i<n;i++)for(let h=0;h<6;h++){let a=(i+[0,.13,.24,.57,.69,.84][h])*TAU/n,rr=[.91,.91,1,1,.91,.91][h]*r;if(split&&i===0)rr=r*.86;teeth.push([Math.cos(a)*rr,Math.sin(a)*rr])}
+ poly(teeth,fill,'#efcca3',1.25);
+ for(let i=0;i<7;i++){let a=i*TAU/7;oval(Math.cos(a)*r*.55,Math.sin(a)*r*.55,r*.19,r*.19,0,'#ddad82',1.2,charcoal)}
+ for(let k=0;k<4;k++)oval(0,0,r*(.77+k*.024),r*(.77+k*.024),0,'#e2ba8c',.75);
+ oval(0,0,r*.21,r*.21,0,'#ead0a9',1.3,charcoal);oval(0,0,r*.085,r*.085,0,null,0,'#cda980');ctx.restore()
+}
+function machinery(j,t,p,w){ground('#102731','#445350');let elapsed=t-31.09,rate=.24,theta=rate*(elapsed-.75*(1-Math.exp(-elapsed/.75)));
+ for(let k=0;k<5;k++){let r=230+k*10;oval(564,358,r,r,0,'#51645d',.7)}line(100,358,1230,358,'#718477',.9);
+ perforatedGear(582,358,194,34,theta,'#48666a',j===7);perforatedGear(881,358,123.8,22,-theta*34/22+.09,'#a45c46');perforatedGear(1066,358,69,12,theta*34/12+.12,'#636d5d');
+ // Type follows a shallow rack tangent to the driving gear; its baseline is one toothed edge.
+ let shift=(j===6? -65+92*smooth(p):27+48*p),rackX=526+shift;ctx.save();ctx.translate(rackX,156);ctx.rotate(-.075);
+ let pts=[[-364,-66],[364,-66],[364,9]];for(let n=0;n<38;n++){let x=364-19*n;pts.push([x,9],[x-5,21],[x-12,21],[x-17,9])}pts.push([-364,9]);poly(pts,'#e7d8b7');
+ compose(w,0,684,48,x=>-8,C.blue);ctx.restore();
+ if(j===7){transform(763+133*p,318+212*p*p,p*2.2,1,()=>poly([[-10,-12],[10,-12],[15,11],[-12,14]],C.red,pale,1))}
+ fold(582,358,.57,theta);void 0
+}
+function privatePrint(j,t,p,w){
+ exhibition(j,t,p,w);let rx=930-(t-20.61)*12,px=rx-145;
+ if(j<=2){ctx.save();ctx.translate(184-(j===2?65*p:0),390);let h=j===1?108:94;
+ poly([[-136,48],[0,-h],[122,45]],'#81978c','#b3beaa');poly([[0,-h],[122,45],[187,8]],'#536e69');
+ for(let k=1;k<15;k++){let u=k/15;line(-136*u,lerp(-h,48,u),lerp(122,-136,u),lerp(45,48,u),'#d4d7ba',.9);line(122*u,lerp(-h,45,u),lerp(-136,122,u),lerp(48,45,u),'#d4d7ba',.9)}
+ ctx.restore();return}
+ rect(rx-289,120,269,358,'#eee9d5');for(let k=0;k<6;k++)oval(px,292,111+k*2.2,133+k*2.2,0,'#d2ceb9',.6);
+ if(j===4)imprint(px+14*(1-p),296+6*(1-p),128,-.2,'#71857b','#c3c8b0',.45);
+ imprint(px,291,125+9*p,-.18+.018*(t-24.94));
+}
+function folio(j,t,p,w){
+ ground('#3c504c','#7b8170');let dy=5*Math.sin(t*.38);
+ for(let k=0;k<5;k++){let x=234+k*67,y=249+k*13;rotatePaper(x,y,-.24+k*.042,()=>{rect(-140,-180,280,360,'#2b403b');rect(-144,-185,280,360,k%2?'#d3c3a4':'#dcd8bc');for(let n=0;n<5;n++)line(-112,106+5*n,55,106+5*n,'#a1947c',.8);imprint(0,-26,98,.13*k,'#8b8e71','#e7d4ae')})}
+ let cx=j===9?lerp(1035,927,smooth(p)):lerp(896,916,smooth(p)),cy=300+dy+(j===8?63*(1-smooth(p)):0);
+ rotatePaper(cx,cy,-.06,()=>{rect(-275,-199,565,416,'#48524b');rect(-280,-207,562,418,'#eee4c9');rect(-254,-182,507,265,'#52665d');imprint(0,-53,124,.16,j===9?'#b85c43':'#ad9068','#f1d0a1');
+ for(let n=0;n<3;n++)line(-247,112+n*4,246,112+n*4,'#c1b696',.6);compose(w,0,508,43,()=>164,C.blue)})
+}
+function iris(x,y,r,opening,theta){ctx.save();ctx.translate(x,y);let n=7;ctx.beginPath();ctx.arc(0,0,r*1.1,0,TAU);ctx.arc(0,0,r*opening*.94,0,TAU);ctx.fillStyle='#293d3d';ctx.fill('evenodd');oval(0,0,r*1.10,r*1.10,0,'#a7a992',1.1);for(let k=0;k<n;k++){
+ let a=k*TAU/n+theta,b=a+TAU/n,inner=r*opening;poly([[r*Math.cos(a),r*Math.sin(a)],[r*Math.cos(b),r*Math.sin(b)],[inner*Math.cos(b+.68),inner*Math.sin(b+.68)],[inner*Math.cos(a+.68),inner*Math.sin(a+.68)]],k%2?'#829086':'#687d74','#c6c3a9',1)}
+ for(let k=0;k<64;k++){let a=k*TAU/64;line(r*1.01*Math.cos(a),r*1.01*Math.sin(a),(r*1.01+3+(k%4===0?5:0))*Math.cos(a),(r*1.01+3+(k%4===0?5:0))*Math.sin(a),gold,.85)}ctx.restore()}
+function lensShot(j,t,p,w){
+ ground('#1d3033','#746f58');let left=237,top=87;
+ for(let n=0;n<9;n++)line(0,75+n*61,1400,44+n*61,'rgba(212,200,161,.12)',1);
+ ctx.save();ctx.translate(716,317);ctx.rotate(-.045);rect(-516,-224,1053,456,'#303c36');rect(-533,-240,1057,455,'#e5d9bc');rect(-506,-218,1001,400,'#536a64');
+ let sx=j===17?42*smooth(p):j===18?42*(1-p):0;imprint(-221+sx,-36,110,-.21,'#d28a66','#f2c49b');
+ if(j===17||j===18){let open=j===17?.85-.55*smooth(p):.30+.64*smooth(p);iris(-221,-36,136,open,t*.075)}
+ if(j===19){for(let k=0;k<17;k++)oval(-221,-36,117+k*2,110+k*1.5,-.12,'rgba(228,192,153,.38)',.65)}
+ let base=x=>14+.06*x;compose(w,164,533,46,base,pale);line(-101,44,418,75,'#c6c6a5',.9);ctx.restore()
+}
+function projectorScene(j,t,p,w){
+ ground('#132a31','#324844');let x=259,y=329;
+ const g=ctx.createLinearGradient(x,0,1086,0);g.addColorStop(0,'rgba(229,202,155,.08)');g.addColorStop(1,'rgba(235,215,172,.42)');
+ poly([[x+100,y-8],[1080,93],[1080,498],[x+100,y+5]],g);rect(805,105,389,390,'#a9ae93');rect(815,115,369,370,'#506761');
+ imprint(1004,279,118,t*.02,j===34?'#737f6b':'#c39370','#ddc29a',j===34?1-p:1);
+ for(let k=0;k<2;k++){let xx=x-60+123*k;perforatedGear(xx,y-75,63,38,t*(k?.47:.55),'#697567')}
+ rect(x-108,y-33,216,82,'#384e46');for(let k=0;k<24;k++)line(x-87+k*5,y-18,x-87+k*5,y+17,'#aeb39e',1);poly([[x+75,y-16],[x+116,y-26],[x+116,y+6],[x+75,y+2]],'#8b9780');
+ line(x-42,y+49,x-88,516,'#9caa95',4);line(x+44,y+49,x+85,516,'#9caa95',4);
+ for(let k=0;k<55;k++){let v=noise(k+50);oval(x+123+v*705,y+(noise(200+k)-.5)*v*323+3*Math.sin(k+t),1.1,1.1,0,null,1,'#c9c8a7')}
+ if(w)compose(w,758,821,55,a=>402-(a-758)*.084,pale,{halo:'#435b51'})
+}
+function marginImpressions(j,t,p){
+ const pos=j===11?98*p:j===10?94*(1-p):j===26?4:42*(1-p);
+ for(let side of [-1,1]){ctx.save();let center=700+side*pos;
+ ctx.beginPath();ctx.rect(side<0?center-125:center,331,125,140);ctx.clip();imprint(center,395,91+.8*Math.sin(t),-.27, j===26?'#eb855c':'#b8795d','#f4cfa0',.86);ctx.restore()}
+ if(j===26){for(let k=0;k<19;k++){let x=700+(noise(k)*2-1)*129,y=388-(t*28+k*17)%126;oval(x,y,1.1,1.7,0,null,0,'#f4c196')}}
+}
+function palimpsest(j,t,p,w){ground('#313d3c','#6f6450');ctx.save();ctx.translate(700,304);ctx.rotate(-.037);rect(-548,-205,1114,437,'#283735');rect(-563,-218,1117,440,'#d5c4a4');rect(-540,-195,1070,389,'#536b65');
+ let edge=j===27?lerp(-530,468,smooth(p)):lerp(468,557,smooth(p));let prev=j===28?voiceLines[27]:'';const shift=j===27?smooth(p):1,printX=lerp(-4,-255,shift),printY=lerp(91,-8,shift),printR=lerp(91,151,shift);
+ imprint(printX,printY,printR,-.17,'#bd8061','#dbba94');compose(w,94,779,69,()=>26,'#f2e4c4');
+ ctx.save();ctx.beginPath();ctx.rect(-540,-195,clamp(edge+540,0,1070),389);ctx.clip();rect(-540,-195,1070,389,j===27?'#ccbfa2':'#ddd0af');
+ imprint(printX,printY,printR,-.17,j===27?'#c5b79b':'#a85841',j===27?'#e3d6b9':'#eed2a3');
+ if(prev){ctx.globalAlpha=.25;compose(prev,102,680,37,()=>-62,'#6c7668');ctx.globalAlpha=1}
+ compose(w,94,779,69,()=>26,j===27?'#5b695f':C.blue);
+ for(let n=0;n<46;n++){let y=-174+noise(10+n)*348,x=-485+noise(111+n)*945;line(x,y,x+6+noise(n+70)*65,y-1,'rgba(84,91,71,.20)',.7)}ctx.restore();
+ if(edge<522){line(edge,-194,edge,194,'#3b5047',2);line(edge+4,-194,edge+4,194,'#ede1c1',1)}ctx.restore()}
+function waveform(t,k,b){
+ let index=Math.min(sound.length/3-1,Math.max(0,Math.floor((t+k)*20)));return sound[index*3+b]/255
+}
+function waterEcho(j,t,p){
+ const anchor=j===13?901:j===14?625:373;
+ for(let k=0;k<19;k++){let d=(k/19+(t-55)*.057)%1;ctx.save();ctx.globalAlpha=.55*(1-d);
+ oval(anchor,441,22+d*310,3+d*27,-.075,'#e4c9a3',.75+waveform(t,-d*.5,1));ctx.restore()}
+ if(j===14||j===15)for(let k=0;k<12;k++){let d=(k/12+t*.06)%1;oval(1048,456,12+d*210,2+d*21,.04,'rgba(225,206,175,.34)',.8)}
+}
+function spools(j,t,p){
+ for(let side of [-1,1]){let x=side===1?1248:140,y=364;oval(x+6,y+9,65,65,0,null,0,'#aab6a3');oval(x,y,64,64,0,C.blue,1.2,'#d1c9aa');
+ for(let k=0;k<25;k++){let r=21+k*1.46;oval(x,y,r,r,0,k%4?'#8b9a8d':'#526f6a',.85)}let a=(j===21&&side>0?0:t*.51*side);line(x,y,x+42*Math.cos(a),y+42*Math.sin(a),C.red,2);oval(x,y,11,11,0,C.blue,1,C.ivory)}
+ if(j===23||j===24){let gap=j===23?(1-smooth(p))*145:0;
+ track(q=>[193+q*(504-gap),364+29*Math.sin(q*Math.PI)*(1-p)],62,C.blue,2);track(q=>[1195-q*(492-gap),364-21*Math.sin(q*Math.PI)*(1-p)],62,C.red,2);
+ fold(700,364,.7*(j===23?p:1),-.2);if(j===24)for(let k=0;k<20;k++){let side=k%2?1:-1;track(q=>[700+q*side*(15+noise(k+74)*64)*p,361-q*(19+noise(k)*83)*p+q*q*11],25,k%2?C.red:C.blue,1)}}
+}
+function exposedFrames(j,t,p){
+ const turn=filmAngle(t);ctx.save();ctx.translate(700,310);ctx.rotate(turn);
+ for(let k=-4;k<=4;k++){let x=k*178+((t*58)%178);line(x,-122,x,-65,'rgba(255,227,184,.42)',.8);line(x,70,x,122,'rgba(255,227,184,.42)',.8);let a=t+x*.0008;
+ imprint(x+38,-86,27+5*waveform(t,k*.07,1),a*.12,'#99553f','#f4b789',.72);
+ let strength=waveform(t,k*.17,0);for(let n=0;n<8;n++){let xx=x-47+n*10,base=109,mag=7+strength*16+noise(n+18)*9;line(xx,base-mag,xx,base,'#ebc9a3',1.5)}}
+ ctx.restore()
+}
+function crossSection(j,t,p,w){ground('#182d36','#455753');let x=lerp(700,755,j===37?smooth(p):1),y=lerp(382,337,j===37?smooth(p):1),age=j===37?p:1,cap=22+Math.round(37*age);
+ // Growth begins at a single motif; eccentric annual rings retain the same underlying scar.
+ for(let k=cap;k>=0;k--){let r=19+k*3.53;let pts=[];for(let n=0;n<=146;n++){let a=n/146*TAU;let d=r*(1+.065*Math.sin(a*3+.3)+.028*Math.sin(a*8+k*.04)+.019*Math.sin(a*14+.8));pts.push([x+d*1.48*Math.cos(a)+.22*k,y+d*.83*Math.sin(a)-k*.2])}poly(pts,k%4===0?'#cba580':k%4===1?'#ac8664':k%4===2?'#d4b68c':'#e1c99f',null)}
+ imprint(x+8,y-9,j===38?71+12*p:48,-.20,'#ad5a42','#f0cd9e');
+ for(let n=0;n<7;n++){let a=n*2.399+.24;let r=120+cap*1.4;track(q=>[x+(r-q*38)*1.45*Math.cos(a+.038*q*Math.sin(q*7)),y+(r-q*38)*.8*Math.sin(a+.038*q*Math.sin(q*7))],30,'#756955',.82)}
+ let xx=700;compose(w,xx,835,61,u=>105+(u-xx)**2*.00042,bone);fold(1086,421,.53,-.3)
+}
+function evidence(j,t,p){
+ // A growing pattern of woven stitches: each petal is a set of hooked wefts, not a printed icon.
+ let dark=j>=45&&j<=50,redThread=dark?'#e19b79':'#9e5846',blueThread=dark?'#a4c5b4':'#547971';
+ let paired=[40,41,46,47].includes(j),rejoin=j===41||j===47;
+ const glyph=(x,y,scale,col)=>{
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+ for(let row=-12;row<=12;row++)for(let colNum=-18;colNum<=18;colNum++){
+ let xx=colNum*6,yy=row*6,r=Math.hypot(xx,yy),ang=Math.atan2(yy,xx);
+ let border=26+39*(.5+.5*Math.cos(ang*8+.1))**.65;
+ if(r>border||r<border-19)continue;
+ line(xx-3,yy,xx+3.8,yy,col,2);line(xx+3.6,yy,xx+3.6,yy+2.7,col,1)}
+ ctx.restore()};
+ let arrive=smooth((t-168.65)/4.9),depart=smooth((t-195.66)/4.25);
+ let x=lerp(lerp(763,493+13*Math.sin(t*.18),arrive),700,depart),y=lerp(lerp(328,169,arrive),236,depart);let separation=paired?(rejoin?68*(1-smooth(p)):52):0;
+ glyph(x-separation*.55,y,.87,blueThread);glyph(x+separation*.55,y+2,.87,redThread);
+ if(j>=42){let loose=j===42?p:j===43?1-p:.22;let height=38+52*loose;for(let n=0;n<12;n++)track(q=>[1030+n*5+q*(j===44||j===50?153*p:36),107+q*height+Math.sin(q*Math.PI)*(5+n)*loose],24,n%3?redThread:blueThread,.8)}
+}
+function torn(j,t,p,w){
+ ground('#354947','#7c8069');let amount=j===51?smooth(p):j===52?1-smooth(p):j===53?-smooth(p):-(1-smooth(p)),glide=amount*57;
+ // Each half has its own torn edges, print fragments and half flower. Reading order stays intact.
+ const mid=700,split=w.lastIndexOf('、')>=0?w.lastIndexOf('、')+1:Math.round(w.length/2);
+ for(let side of [-1,1]){
+ let off=side*glide,xx=mid+side*269;ctx.save();ctx.translate(0,off);let edge=[];for(let n=0;n<=34;n++)edge.push([mid+Math.sin(n*2.31)*7+noise(n)*4,116+n*11]);
+ let outer=side<0?150:1250,pts=[[outer,116],...edge,[outer,490]];
+ poly(pts,side<0?'#e0d6b6':'#d5cfaf','#a69d7f',1);ctx.save();ctx.beginPath();pts.forEach(([x,y],k)=>k?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.clip();
+ for(let n=0;n<69;n++){let y=127+n*5.1;track(q=>[145+1110*q,y+5*Math.sin(q*8+n*.06)],66,side<0?'#bfc2a3':'#b5b99b',.64)}
+ imprint(mid,236,110,-.2,'#a45e49','#e7c99b');
+ let a=side<0?w.slice(0,split):w.slice(split);compose(a,xx,475,58,x=>389+.018*(x-xx),C.blue);ctx.restore();ctx.restore()}
+}
+function reeds(t,j,p){
+ let fade=j===59?1-smooth((t-247.2)/4.1):1;ctx.save();ctx.globalAlpha=fade;
+ for(let k=0;k<64;k++){let x=noise(741+k)*1450-25,base=657+noise(k)*25,h=25+noise(320+k)*102;
+ let wave=.24+.23*Math.sin(t*2.0-x*.011),stem=q=>[x+wave*h*q*q,base-q*h];
+ track(stem,10,k%4?'#a3ae8b':'#d4c99c',1.1);
+ for(let n=0;n<4;n++){let [xx,yy]=stem(1-n*.045);oval(xx+2,yy-2,1.8,4.6,.54,null,1,'#ded4a6');oval(xx-1,yy,1.3,4.5,-.49,null,1,'#b9bf94')}}
+ if(j===57||j===58){let phase=(t-225.93)/9.5;for(let k=0;k<3;k++){let u=(phase*.6+k*.127)%1;let x=380+u*860,y=338-u*168+27*Math.sin(t*.85+k);fold(x,y,.15+noise(k+42)*.16,Math.sin(t*1.7+k)*.7,Math.sin(u*Math.PI)*.8)}}ctx.restore()
+}
+function illustratedCue(j,t){
+ let w=voiceLines[j]||'',p=clamp((t-cues[j][0])/((cues[j+1]?.[0]||252.0267)-cues[j][0]));
+ if(j===0){lead(j,t,p);imprint(986,358,64,-.26+.028*t,'#99795c','#d1be98',.75)}
+ else if(j<=5)privatePrint(j,t,p,w);
+ else if(j<=7)machinery(j,t,p,w);
+ else if(j<=9)folio(j,t,p,w);
+ else if(j<=11||j===25||j===26||j===55){pages(j,t,p,w);marginImpressions(j,t,p)}
+ else if(j<=15){crest(j,t,p,w);waterEcho(j,t,p)}
+ else if(j===16||j===20||j===34)projectorScene(j,t,p,w);
+ else if(j<=19)lensShot(j,t,p,w);
+ else if(j<=24){filaments(j,t,p,w);spools(j,t,p)}
+ else if(j<=28)palimpsest(j,t,p,w);
+ else if(j<=33){directFilm(j,t,p,w);exposedFrames(j,t,p)}
+ else if(j<=36){timeDial(j,t,p,w);let angle=j===35?lerp(-1.5,-.42,smooth(p)):-.42;line(765,351,765+116*Math.cos(angle),351+116*Math.sin(angle),'#d3b285',2);oval(765,351,4,4,0,null,0,C.red)}
+ else if(j<=38)crossSection(j,t,p,w);
+ else if(j<=50){loom(j,t,p,w);evidence(j,t,p)}
+ else if(j<=54)torn(j,t,p,w);
+ else{breeze(j,t,p,w);reeds(t,j,p)}
+ finish()
+}
+
+const revisedNotes=["卷首的蓝纸先翻起一角，朱色的花纹印在折面内侧。","远处出现玻璃金字塔的斜脊，展签沿墙竖排。","镜头掠过展墙，纸框空着，光格从框中经过。","朱红的花形雕纹在私人画框里打开，像一件被独自珍藏的作品。","旧印从新印背后移出半寸，两个花心已经吻合。","其余画框退到远处，两束视线在花心相遇。","整句排成主动轮上半圈的字齿，小轮在接触点被带动。","轮子继续咬合，一枚朱红的齿从缺口脱落。","俯视一叠藏印，各张纸上都是同一枚花纹的不同时刻。","纸堆腾出一格，最后一张印有花纹的纸滑入，整句印在新纸上。","英文请求横跨两扇相向的纸，页缝收窄到能容下一道光。","页缝重新变宽，纸上各留下半枚对得上的红印。","第一声长音推起一组波纹，字沿波峰展开。","回声折返，在上一组波的背面留下一轮同心印。","第二股波从另一侧进入，声部在水中交织。","最长的英文句跨过两岸，声波在句子读完后仍向外走。","暗室换卷，片窗里先掠过刚才保存的那朵花。","取景框追着印纹合拢，花纹偏开，让快门错过中心。","快门的六片叶片退向边缘，留下一张空白相纸。","遮光物离开以后，纸面仍有朱色花印；歌词长在它的负像里。","小花印穿过放映机。光锥在另一端放大了它，也放大了这句歌词。","两卷线看似平静，空隙里有一根松垂的细丝。","两只线轴转到相同的角度，两端原来都有松线。","线头从两端伸出，在句子中间系上第一个结。","绷紧的线突然起毛，裂口从刚才相接的地方生出。","纸页再度相向，第二次接触先点亮一道铜色边。","热从折缝向外扩散，把半枚花印烧成明亮的整印。","遮片从左往右擦过字；墨迹变成相纸上的浅刻。","遮片继续移出，同一位置又显出更深的墨和完整的花纹。","胶片重新上色，每一个音组在齿孔间打下一笔。","承载告白的那格胶片渐亮，光在两边的空格里延续。","第二条更细的光带反向滚动，与第一条短暂对齐。","齿孔继续走，第二次告白将红色逐格留在纸上。","回声渐远，纸片缩小，保存下来的花纹仍有轮廓。","放映机空转，最后几个没有字的片格穿过光束。","日轮、游标与一枚小红印逐渐对齐，游标停稳。","阴影掠过日轮，最外一圈刻度隐去，折印还亮着。","一圈圈木纹从原来的花心长出；歌词沿最外一圈排列。","镜头退后，年轮中央显出展厅里最早的那枚红印。","第一根有色纬线穿过纸面的经线，旋律留下可追踪的一行。","重句织入两股同色线，前后两层的花印微微错开。","两股经纬靠拢，对齐的瞬间再度认出这个花心。","织面呼吸般变疏，线结仍在原来的位置。","原来空白的一格被同色细线补上。","朱红线从织面右侧引出，句末的方向指向画外。","换成深色织面，第二组声部从背面透出来。","两枚结由不同方向拢到一起，可见两层纹理。","双印合为一枚，只剩一个花心。","浅色丝线沿边缘散开，中央的红线保持连续。","交错的线在折点打结，颜色从淡铜变成朱红。","较长的声句把纬线送出织面，余波沿边缘向外走。","纸面切成窄条，两截没有唱完的词在断口上下错开。","两段纸向接缝合拢，朱印跟着接近完整。","窄条改从相反方向滑开，再试一次拼合。","纸条归位，整行字和花纹一起成形。","最后一句将两扇纸连接起来，展开的折面接住金色的光。","余音里纸纹化作远近三层地平线。","一阵风从海面进入，草穗从左至右依次俯下，花纸才被托起。","字在风里追过一道弧，红纸向太阳移去，风先抵达远处。","红纸飞走以后，近景草穗还在摆；最后才轮到纸面暗下来。"];cues.forEach((q,i)=>q[3]=revisedNotes[i]);
+function opticalRoom(j,t,p,w){
+ const dissolve=smooth(p),coast=j===16,empty=j===34;
+ // The coast's sun fixes the first reel; the paper's impression fixes the screen aperture.
+ const sun=952+20*Math.sin(cues[16][0]*.09);
+ let reelX=empty?lerp(943,700,smooth((p-.16)/.82)):sun;
+ let reelY=empty?lerp(211,382,smooth((p-.16)/.82)):coast?156:199;
+ let screenX=empty?301:494,screenY=empty?265:291;
+ const diameter=empty?lerp(65,118,smooth((p-.23)/.7)):coast?73:63;
+ const illumination=empty?1-dissolve:coast?.17+.83*smooth((p-.12)/.70):1;
+ ground('#1b3035','#3d4c46');
+ // Housing, a second quiet reel, and lens share an axis; the broad side of the cone is on the paper.
+ const lensX=reelX-84,lensY=reelY+111;
+ const beam=ctx.createLinearGradient(screenX,0,lensX,0);
+ beam.addColorStop(0,'rgba(228,214,174,'+(.20*illumination)+')');beam.addColorStop(1,'rgba(228,214,174,'+(.038*illumination)+')');
+ poly([[screenX-151,screenY-135],[lensX,lensY-4],[lensX,lensY+6],[screenX-151,screenY+143]],beam);
+ rotatePaper(screenX,screenY,-.045,()=>{rect(-180,-144,360,297,'#7c8275');rect(-183,-149,360,297,'#c4bda5');rect(-167,-134,327,266,'#53655c');imprint(0,0,110,-.21,'#c58d70','#ead6a9',illumination)});
+ const reel=(x,y,r,a,body,edge)=>{oval(x,y,r,r,0,edge,1.15,body);for(let k=0;k<6;k++){let phase=a+k*TAU/6;oval(x+r*.59*Math.cos(phase),y+r*.59*Math.sin(phase),r*.235,r*.235,0,edge,.85,'#344541')}oval(x,y,r*.15,r*.15,0,edge,1.1,'#46544b');oval(x,y,r*.9,r*.9,0,edge,.65)};
+ reel(reelX+diameter*1.66,reelY+8,diameter*.78,-t*.48,'#6d786b','#afb294');
+ reel(reelX,reelY,diameter,t*.48,coast?'#b7aa8f':'#8d9584','#d6c8a5');
+ poly([[lensX-3,lensY-10],[reelX-52,lensY-3],[reelX-52,lensY+13],[lensX-3,lensY+21]],'#91a08b');
+ rect(reelX-54,lensY-29,233,78,'#44574e');for(let n=0;n<18;n++)line(reelX+63+n*4.5,lensY-12,reelX+63+n*4.5,lensY+16,'#819080',1);
+ line(reelX-6,lensY+50,reelX-51,lensY+120,'#879382',3);line(reelX+100,lensY+50,reelX+141,lensY+120,'#879382',3);
+ if(w){compose(w,733,800,52,x=>389+(x-733)*.058,pale,{halo:'#48594e'})}
+}
+function composedScene(j,t){const p=clamp((t-cues[j][0])/((cues[j+1]?.[0]??252.0267)-cues[j][0]));
+ ctx.save();
+ if(j===6||j===7){
+ // Register the hub to the outgoing flower. Ease out over the shot, not within the cut itself.
+ let hold=1-smooth((t-31.43)/3.4),exit=smooth((t-35.35)/2.25);
+ let targetX=lerp(582,659.25,hold)+12*exit,targetY=lerp(358,291,hold)-44*exit,zoom=1-.23*hold;
+ ctx.translate(targetX,targetY);ctx.scale(zoom,zoom);ctx.translate(-582,-358)
+ }
+ if(j===16||j===20||j===34){opticalRoom(j,t,p,voiceLines[j]);finish()}else illustratedCue(j,t);
+ ctx.restore()
+}
+
+const sceneBuffers=Array.from({length:4},()=>surface(8,8)),layerCtx=sceneBuffers.map(c=>c.getContext('2d'));
+const noPaint=()=>{};
+for(const g of [layerCtx[0],layerCtx[1]]){g.fillText=noPaint;g.strokeText=noPaint}
+for(const method of ['fill','stroke','fillRect','strokeRect','drawImage'])layerCtx[3][method]=noPaint;
+let stillStamp='';
+function layerSize(){
+ let m=ctx.getTransform(),w=Math.max(448,Math.min(1750,Math.round(1400*m.a))),h=Math.round(w*640/1400);
+ if(sceneBuffers[0].width===w&&sceneBuffers[0].height===h)return;
+ for(const c of sceneBuffers){c.width=w;c.height=h}stillStamp=''
+}
+function onLayer(slot,j,t){
+ const main=ctx,g=layerCtx[slot],c=sceneBuffers[slot];ctx=g;
+ try{g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);g.setTransform(c.width/1400,0,0,c.height/640,0,0);
+ g.save();try{composedScene(j,t)}finally{g.restore()}}finally{ctx=main}
+}
+const filmLength=252.0267;
+
+const majorCuts=new Set([1,6,8,10,12,16,17,20,21,25,27,29,34,35,37,39,45,51,55,56]);
+const joins=cues.map((q,i)=>{
+ const macro=majorCuts.has(i),match=[6,16,17,20,35,37,39,51,55].includes(i);
+ const span=match?.48:macro?.74:.23;
+ return {i,at:q[0],left:i?Math.min(span,(q[0]-cues[i-1][0])*.31):0,right:Math.min(span*1.12,((cues[i+1]?.[0]||filmLength)-q[0])*.31)}
+});
+function joinedShot(j,t){
+ const incoming=joins[j],outgoing=joins[j+1];
+ const join=j>0&&t<incoming.at+incoming.right?incoming:outgoing&&t>outgoing.at-outgoing.left?outgoing:null;
+ if(!join){composedScene(j,t);return}
+ layerSize();let before=t<join.at,phase=smooth((t-join.at+join.left)/(join.left+join.right));
+ const stillIndex=before?join.i:join.i-1,key=join.i+'_'+stillIndex;
+ if(stillStamp!==key){onLayer(1,stillIndex,before?join.at:join.at-.001);stillStamp=key}
+ onLayer(0,j,t);ctx.drawImage(sceneBuffers[before?0:1],0,0,1400,640);
+ ctx.save();ctx.globalAlpha=phase;ctx.drawImage(sceneBuffers[before?1:0],0,0,1400,640);ctx.restore();
+ onLayer(3,j,t);ctx.drawImage(sceneBuffers[3],0,0,1400,640)
+}
+const audio=el('audio'),seek=el('seek'),notes=el('notes'),list=el('cueList');
+const stamp=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+for(const [index,cue] of cues.entries()){const b=document.createElement('button');b.innerHTML='<time>'+stamp(cue[0])+'</time><strong>'+cue[2]+'</strong><span>'+cue[3]+'</span>';b.onclick=()=>{audio.currentTime=cue[0];render(true)};list.appendChild(b)}
+let last=-1,lastTime=-1;
+function render(force=false){const t=audio.currentTime;if(!force&&Math.abs(lastTime-t)<.025)return;lastTime=t;let j=cues.findLastIndex(c=>c[0]<=t);if(j<0)j=0;
+ const s=Math.min(canvas.width/1400,canvas.height/640);
+ ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=ink;ctx.fillRect(0,0,canvas.width,canvas.height);ctx.setTransform(s,0,0,s,(canvas.width-1400*s)/2,(canvas.height-640*s)/2);ctx.save();ctx.beginPath();ctx.rect(0,0,1400,640);ctx.clip();joinedShot(j,t);ctx.restore();
+ if(j!==last){canvas.setAttribute('aria-label',voiceLines[j]||cues[j][2]);if(last>=0)list.children[last].removeAttribute('aria-current');list.children[j].setAttribute('aria-current','true');el('num').textContent=String(j+1).padStart(2,'0')+' / 60';el('sceneName').textContent=cues[j][2];el('note').textContent=cues[j][3];last=j}
+ el('now').textContent=stamp(t);seek.value=t/(audio.duration||252)*10000;el('total').textContent=stamp(audio.duration||252)}
+function size(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(r.width*d));canvas.height=Math.max(1,Math.round(r.height*d));render(true)}new ResizeObserver(size).observe(canvas);size();
+let animation=0;function frame(){render();if(!audio.paused)animation=requestAnimationFrame(frame)}
+async function toggle(){if(!audio.paused){audio.pause();return}try{if(audio.ended)audio.currentTime=0;await audio.play()}catch{el('note').textContent='当前浏览器无法播放原唱音频，请在 Chrome 或 Edge 中打开。'}}
+el('play').onclick=toggle;audio.onplay=()=>{el('play').textContent='Ⅱ　暂停';cancelAnimationFrame(animation);frame()};audio.onpause=()=>{el('play').textContent='▶　播放';cancelAnimationFrame(animation);render(true)};
+audio.onloadedmetadata=audio.onseeked=audio.onended=()=>render(true);seek.oninput=()=>{audio.currentTime=Number(seek.value)/10000*(audio.duration||252);render(true)};
+el('full').onclick=()=>el('film').requestFullscreen();el('exit').onclick=()=>document.exitFullscreen();
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!['BUTTON','INPUT','SUMMARY'].includes(document.activeElement.tagName)){e.preventDefault();toggle()}});
+</script></body></html>
